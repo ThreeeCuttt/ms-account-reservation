@@ -20,7 +20,7 @@
 
     <modules>
         <module>ms-account-reservation-app</module>
-        <module>currency-client-starter</module>
+        <!-- <module>currency-client-starter</module> -->
     </modules>
 
     <properties>
