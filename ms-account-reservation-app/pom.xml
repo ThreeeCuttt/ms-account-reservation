@@ -70,6 +70,11 @@
 			<groupId>org.liquibase</groupId>
 			<artifactId>liquibase-core</artifactId>
 		</dependency>
+		<!--  стартер -->
+		<dependency>
+			<groupId>com.example</groupId>
+			<artifactId>currency-client-starter</artifactId>
+		</dependency>
 	</dependencies>
 
 	<build>

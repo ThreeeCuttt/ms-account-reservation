@@ -19,3 +19,11 @@ spring:
 
 server:
   port: ${SERVER_PORT:8080}
+
+app:
+    currency-client:
+      enabled: true
+      base-url: ${CURRENCY_CLIENT_BASE_URL:https://api.frankfurter.app}
+      api-key: ${CURRENCY_API_KEY:}
+      connect-timeout: 3000
+      read-timeout: 3000
