@@ -1,0 +1,56 @@
+spring:
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+  application:
+    name: ms-account-reservation
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/account_reservation}
+    username: ${DATABASE_USER:admin}
+    password: ${DATABASE_PASSWORD:admin}
+    driver-class-name: ${DATABASE_DRIVER:org.postgresql.Driver}
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:validate}
+    show-sql: ${JPA_SHOW_SQL:true}
+    properties:
+      hibernate:
+        format_sql: ${JPA_FORMAT_SQL:true}
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+server:
+  port: ${SERVER_PORT:8080}
+
+app:
+    currency-client:
+      enabled: true
+      base-url: ${CURRENCY_CLIENT_BASE_URL:https://api.frankfurter.app}
+      api-key: ${CURRENCY_API_KEY:}
+      connect-timeout: 3000
+      read-timeout: 3000
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      currencyClient:
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 30s
+        permittedNumberOfCallsInHalfOpenState: 2
+
+retry:
+  instances:
+    currencyClient:
+      maxAttempts: 3
+      waitDuration: 500ms
+      retryExceptions:
+        - java.io.IOException
+        - com.example.currency.client.CurrencyClientException
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
