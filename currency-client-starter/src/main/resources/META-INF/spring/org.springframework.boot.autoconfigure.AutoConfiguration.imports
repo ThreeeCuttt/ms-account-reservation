@@ -1,1 +1,2 @@
 com.example.currency.client.config.CurrencyClientAutoConfiguration
+com.example.currency.client.config.CurrencyClientHealthConfiguration

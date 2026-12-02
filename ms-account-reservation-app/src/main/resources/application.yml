@@ -10,7 +10,7 @@ spring:
     driver-class-name: ${DATABASE_DRIVER:org.postgresql.Driver}
   jpa:
     hibernate:
-      ddl-auto: ${JPA_DDL_AUTO:update}
+      ddl-auto: ${JPA_DDL_AUTO:validate}
     show-sql: ${JPA_SHOW_SQL:true}
     properties:
       hibernate:
@@ -45,3 +45,12 @@ retry:
       retryExceptions:
         - java.io.IOException
         - com.example.currency.client.CurrencyClientException
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
