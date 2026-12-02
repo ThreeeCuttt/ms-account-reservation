@@ -61,6 +61,6 @@ class RestClientCurrencyServiceImplTest {
         // Проверяем, что наш курьер не падает с грязной ошибкой Spring, а кидает НАШУ обертку
         assertThatThrownBy(() -> currencyService.getExchangeRate("USD", "EUR"))
                 .isInstanceOf(CurrencyClientException.class)
-                .hasMessageContaining("Failed to fetch exchange rate USD -> EUR");
+                .hasMessageContaining("Failed to fetch exchange rate (RestClient) USD -> EUR");
     }
 }

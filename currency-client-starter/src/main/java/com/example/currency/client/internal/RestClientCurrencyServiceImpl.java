@@ -3,6 +3,8 @@ package com.example.currency.client.internal;
 import com.example.currency.client.CurrencyClientException;
 import com.example.currency.client.CurrencyService;
 import com.example.currency.client.config.CurrencyClientProperties;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.retry.annotation.Retry;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
@@ -14,20 +16,13 @@ import java.time.Duration;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * Реализация {@link CurrencyService} через {@link RestClient} и публичное API frankfurter.app.
- */
 @Slf4j
 public class RestClientCurrencyServiceImpl implements CurrencyService {
 
     private final RestClient restClient;
     private final String apiKey;
 
-    /**
-     * Боевой конструктор. Создаёт RestClient с настроенными таймаутами.
-     */
     public RestClientCurrencyServiceImpl(CurrencyClientProperties props) {
-        // Настраиваем таймауты через стандартный JDK HttpClient (без лишних зависимостей)
         HttpClient httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofMillis(props.getConnectTimeout()))
                 .build();
@@ -42,52 +37,45 @@ public class RestClientCurrencyServiceImpl implements CurrencyService {
         this.apiKey = props.getApiKey();
     }
 
-    /**
-     * Конструктор для тестов (package-private). Позволяет подсунуть MockRestServiceServer.
-     */
-    RestClientCurrencyServiceImpl(CurrencyClientProperties props, RestClient restClient) {
+    public RestClientCurrencyServiceImpl(CurrencyClientProperties props, RestClient restClient) {
         this.restClient = restClient;
         this.apiKey = props.getApiKey();
     }
 
     @Override
+    @Retry(name = "currencyClient")
+    @CircuitBreaker(name = "currencyClient", fallbackMethod = "fallbackRate")
     public BigDecimal getExchangeRate(String fromCurrency, String toCurrency) {
-        log.debug("Requesting exchange rate from {} to {}", fromCurrency, toCurrency);
+        log.debug("RestClient: requesting exchange rate from {} to {}", fromCurrency, toCurrency);
 
         try {
-            // Делаем GET запрос к API: /latest?from=USD&to=EUR
             FrankfurterResponse response = restClient.get()
                     .uri(uri -> uri
                             .path("/latest")
                             .queryParam("from", fromCurrency)
                             .queryParam("to", toCurrency)
-                            // Добавляем apiKey, только если он есть и не пустой
                             .queryParamIfPresent("apikey",
                                     Optional.ofNullable(apiKey).filter(k -> !k.isBlank()))
                             .build())
                     .retrieve()
                     .body(FrankfurterResponse.class);
 
-            // Проверяем, что ответ не пустой и в нём есть нужная валюта
             if (response == null || response.rates() == null || !response.rates().containsKey(toCurrency)) {
-                throw new CurrencyClientException(
-                        "Unexpected response from currency API for " + fromCurrency + " -> " + toCurrency);
+                throw new CurrencyClientException("Unexpected response from RestClient for " + fromCurrency + " -> " + toCurrency);
             }
-
             return response.rates().get(toCurrency);
-
         } catch (RestClientException e) {
-            // Ловим сетевые ошибки (таймаут, 500 ошибка и т.д.) и оборачиваем в наше исключение
-            log.error("Currency API call failed {} -> {}: {}", fromCurrency, toCurrency, e.getMessage());
-            throw new CurrencyClientException(
-                    "Failed to fetch exchange rate " + fromCurrency + " -> " + toCurrency, e);
+            log.error("RestClient API call failed {} -> {}: {}", fromCurrency, toCurrency, e.getMessage());
+            throw new CurrencyClientException("Failed to fetch exchange rate (RestClient) " + fromCurrency + " -> " + toCurrency, e);
         }
     }
 
-    /**
-     * Внутренний record (Java 21) для парсинга JSON-ответа от frankfurter.app.
-     * Пример ответа: {"amount":1.0,"base":"USD","date":"2024-01-01","rates":{"EUR":0.92}}
-     */
+    private BigDecimal fallbackRate(String fromCurrency, String toCurrency, Throwable t) {
+        log.warn("Fallback triggered for RestClient {} -> {}. Reason: {}", fromCurrency, toCurrency, t.getMessage());
+        throw new CurrencyClientException("Currency API is unavailable (RestClient Fallback).", t);
+    }
+
     record FrankfurterResponse(String base, String date, Map<String, BigDecimal> rates) {
     }
 }
+
