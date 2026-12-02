@@ -19,6 +19,8 @@ public class CurrencyClientProperties {
      */
     private boolean enabled = true;
 
+    private String clientType = "rest";
+
     /**
      * Базовый URL публичного API (например, https://api.frankfurter.app).
      */

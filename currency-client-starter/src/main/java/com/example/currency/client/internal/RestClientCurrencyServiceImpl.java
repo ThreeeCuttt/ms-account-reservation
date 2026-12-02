@@ -18,7 +18,7 @@ import java.util.Optional;
  * Реализация {@link CurrencyService} через {@link RestClient} и публичное API frankfurter.app.
  */
 @Slf4j
-public class CurrencyServiceImpl implements CurrencyService {
+public class RestClientCurrencyServiceImpl implements CurrencyService {
 
     private final RestClient restClient;
     private final String apiKey;
@@ -26,7 +26,7 @@ public class CurrencyServiceImpl implements CurrencyService {
     /**
      * Боевой конструктор. Создаёт RestClient с настроенными таймаутами.
      */
-    public CurrencyServiceImpl(CurrencyClientProperties props) {
+    public RestClientCurrencyServiceImpl(CurrencyClientProperties props) {
         // Настраиваем таймауты через стандартный JDK HttpClient (без лишних зависимостей)
         HttpClient httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofMillis(props.getConnectTimeout()))
@@ -45,7 +45,7 @@ public class CurrencyServiceImpl implements CurrencyService {
     /**
      * Конструктор для тестов (package-private). Позволяет подсунуть MockRestServiceServer.
      */
-    CurrencyServiceImpl(CurrencyClientProperties props, RestClient restClient) {
+    RestClientCurrencyServiceImpl(CurrencyClientProperties props, RestClient restClient) {
         this.restClient = restClient;
         this.apiKey = props.getApiKey();
     }

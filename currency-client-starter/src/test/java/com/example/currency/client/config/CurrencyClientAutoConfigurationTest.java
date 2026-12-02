@@ -1,7 +1,7 @@
 package com.example.currency.client.config;
 
 import com.example.currency.client.CurrencyService;
-import com.example.currency.client.internal.CurrencyServiceImpl;
+import com.example.currency.client.internal.RestClientCurrencyServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -21,7 +21,7 @@ class CurrencyClientAutoConfigurationTest {
         runner.run(context -> {
             // Проверяем: бин создался и он правильного типа
             assertThat(context).hasSingleBean(CurrencyService.class);
-            assertThat(context.getBean(CurrencyService.class)).isInstanceOf(CurrencyServiceImpl.class);
+            assertThat(context.getBean(CurrencyService.class)).isInstanceOf(RestClientCurrencyServiceImpl.class);
         });
     }
 
@@ -41,7 +41,7 @@ class CurrencyClientAutoConfigurationTest {
                 .run(context -> {
                     // Проверяем: если пользователь сам создал бин, наш не перезаписывает его
                     assertThat(context).hasSingleBean(CurrencyService.class);
-                    assertThat(context.getBean(CurrencyService.class)).isNotInstanceOf(CurrencyServiceImpl.class);
+                    assertThat(context.getBean(CurrencyService.class)).isNotInstanceOf(RestClientCurrencyServiceImpl.class);
                 });
     }
 }

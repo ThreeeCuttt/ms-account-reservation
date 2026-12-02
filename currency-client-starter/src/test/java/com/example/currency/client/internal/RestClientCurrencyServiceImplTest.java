@@ -16,10 +16,10 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
-class CurrencyServiceImplTest {
+class RestClientCurrencyServiceImplTest {
 
     private MockRestServiceServer mockServer;
-    private CurrencyServiceImpl currencyService;
+    private RestClientCurrencyServiceImpl currencyService;
 
     @BeforeEach
     void setUp() {
@@ -31,7 +31,7 @@ class CurrencyServiceImplTest {
         props.setBaseUrl("https://api.frankfurter.app");
 
         // 2. Используем тот самый package-private конструктор для тестов!
-        currencyService = new CurrencyServiceImpl(props, builder.build());
+        currencyService = new RestClientCurrencyServiceImpl(props, builder.build());
     }
 
     @Test
